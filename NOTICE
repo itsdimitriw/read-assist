@@ -1,0 +1,13 @@
+Read Assist
+Copyright 2026 ai-nuke and Read Assist contributors
+
+The Apache License 2.0 applies to the source code and documentation in this
+repository unless a file states otherwise.
+
+The Read Assist name, logo, application icon, screenshots, and other brand
+assets are not licensed under the Apache License 2.0. The license permits
+accurate attribution and description of the project's origin, but does not
+grant trademark rights or permission to imply endorsement.
+
+The application source has no third-party Swift package dependencies. Apple
+frameworks and system symbols are used under their applicable platform terms.

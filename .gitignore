@@ -1,0 +1,15 @@
+.build/
+dist/
+.DS_Store
+.swiftpm/
+DerivedData/
+*.xcuserstate
+.env*
+diagnostics/*.json
+
+# The product website has its own private history and deployment configuration.
+# It is intentionally outside the public application repository.
+website/
+
+# Detailed local QA history may contain machine-specific operational data.
+VERIFICATION.md

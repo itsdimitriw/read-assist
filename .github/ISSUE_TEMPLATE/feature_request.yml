@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose an accessible, privacy-conscious improvement.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Reader need
+      description: Describe the problem without sharing private reading material.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Accessibility, privacy, and security considerations
+    validations:
+      required: true
