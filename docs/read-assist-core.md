@@ -7,11 +7,11 @@ It does not access Accessibility, the clipboard, Keychain, SwiftUI, or AppKit.
 
 ## Swift Package dependency
 
-After this repository has a public URL and tagged release, add it to a package:
+Add the tagged package to a Swift package:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/OWNER/read-assist.git", from: "0.4.2")
+    .package(url: "https://github.com/ai-nuke/read-assist.git", from: "0.5.0")
 ]
 ```
 

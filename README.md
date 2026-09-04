@@ -1,83 +1,139 @@
 # Read Assist
 
-An open-source native macOS reading companion for contextual word meanings and plain-language passage explanations. It is built with SwiftUI and AppKit—no Electron, application server, analytics SDK, or third-party Swift runtime dependencies.
+An open-source native macOS reading companion for contextual word meanings and
+plain-language passage explanations. Select text in a book, document, or
+browser, then ask for help without leaving the reading app.
 
-Read Assist is designed for readers who want help without leaving their book, document, or browser. It reads only the text the user selects, stores the user's API key in macOS Keychain, and keeps no reading history.
+Read Assist is a small SwiftUI/AppKit menu-bar app: no Electron shell, app
+server, analytics SDK, or third-party Swift runtime dependencies. It is an
+early public source release for Apple-silicon Macs running macOS 14 or later.
+Bring your own OpenAI API key.
 
-**Status:** early public release · macOS 14+ · Apple silicon · bring your own OpenAI API key
+[Install](#try-it-in-a-few-minutes) · [Privacy](docs/privacy.md) ·
+[ReadAssistCore](docs/read-assist-core.md) · [Issues](https://github.com/ai-nuke/read-assist/issues)
 
-- [Build from source](#build-from-source)
-- [Privacy model](docs/privacy.md)
-- [Architecture](docs/architecture.md)
-- [ReadAssistCore integration](docs/read-assist-core.md)
-- [Testing and known limitations](docs/testing.md)
-- [Contributing](CONTRIBUTING.md)
+## Try it in a few minutes
 
-## Use
-
-1. Open `/Applications/Read Assist.app` (installed locally).
-2. Click **Set up** or the gear. Enter your OpenAI API key and choose **Save & Enable**.
-3. In Settings, choose **Enable Access** and allow **Read Assist** in macOS Accessibility.
-4. Select text in your reading app and click the **Read Assist** button beside the selection (or press **Control–Option–R**). One word opens its meaning; multiple words open a passage explanation. The request starts immediately, with no tabs or extra Explain click. No manual Copy is needed.
-
-**Fallback:** copy text and choose **Read Copied Text** from the menu-bar icon, or paste/type into the popup. This previews text without sending it until you click **Explain**; the same automatic word/passage choice applies. The two macOS Services actions also open a local preview and require **Explain**, preventing another local process from silently triggering a billable API request.
-
-**Compact reader:** the explanation opens in a roughly 380 × 360 window beside the lookup instead of covering the center of the screen. Source text collapses while answering; expand it to inspect or edit the selection. Only the relevant explanation is shown. Longer answers scroll, and the window is still resizable.
-
-**Explain more** asks for a fuller explanation. **Escape**, **Done**, or closing the popup cancels the current request and clears the current text and answer. **Stop** preserves any partial text, marked incomplete. Text and answers are selectable; completed answers also have a Copy button.
-
-Keep Read Assist running to use the selection button and shortcut. The button is hidden until a text selection is detected; it disappears on another click, scrolling, or an app switch. Toggle **Show Button on Text Selection** from the menu-bar icon. Selection detection uses Accessibility after mouse/keyboard gestures, without automatic Copy or AI calls. If selected text is unavailable, a double-click or drag over an accessible text element can also show the button. This gesture fallback may appear even when a reader did not retain a selection; clicking it validates capture and never uses stale clipboard text. Books has an additional reading-window fallback for its inaccessible page hit-tests: selection gestures inside a book page can offer the button, excluding known toolbars, search fields, sidebars and other controls. As a gesture fallback, this can also appear over non-text content in a book; clicking it still validates selected-text capture. Other views exposing neither selections nor text elements may require the shortcut. The main window no longer stays above other apps and hides when you return to reading. It does not automatically start at login.
-
-## If the right-click action is missing
-
-Enable the two Read Assist actions under **System Settings → Keyboard → Keyboard Shortcuts → Services → Text**. You can assign a macOS Services keyboard shortcut there too. Some apps only show Services in their top app menu, and some document viewers do not expose it at all. Use selection + Control–Option–R in those cases. Settings includes an **Enable / Refresh Services** button. The source document must permit text selection/copying; image-only scans need OCR outside this version.
-
-The app cannot insert commands into a reader’s custom selection popup. The shortcut first reads only the selected text through Accessibility. If unavailable, it sends Copy to the source app and restores the clipboard when safe. It never substitutes old clipboard text when capture fails. It does not automatically capture surrounding sentences. Books and Chrome PDF behavior still needs acceptance testing after granting permission.
-
-## AI and privacy
-
-- Uses `gpt-5.6-luna` via OpenAI Responses, `reasoning.effort: none`, streaming enabled.
-- A single-word selection requests that word's meaning. Multiple-word selections (including short phrases) request a passage explanation. Surrounding text outside your selection is not captured; without a sentence, a word's intended sense may be uncertain. No whole-book access.
-- Default concise answer; Explain more makes a separate request for more detail. It is another billable request.
-- Key stored in macOS Keychain, not in source files, preferences, or reading history. Remove it in Settings.
-- Cloud requests are off until **Save & Enable**. Settings also lets you disable requests without deleting the key.
-- No saved reading history, screenshots, continuous clipboard monitoring, analytics, or disk response cache. Accessibility checks selection after mouse/keyboard selection gestures to show the button, and reads it when you invoke capture. Current text remains in memory while the popup is open and can be cleared from the menu bar.
-- Sends `store: false`; that is not a promise of zero retention by OpenAI. See [OpenAI's API data policy](https://developers.openai.com/api/docs/guides/your-data).
-- Only the fixed HTTPS OpenAI endpoint is used; redirects are rejected. Errors do not echo raw provider responses or API keys.
-- Closing, editing, making a new lookup, or stopping cancels the connection. Cancellation cannot undo tokens already processed by the provider.
-- AI can misinterpret unusual language. Prompts ask for contextual meaning, uncertainty when necessary, and no invented sources. A surrounding sentence can still be insufficient context.
-
-Selections are limited to 12,000 characters and 24 KB UTF-8. Short responses are capped at 350 output tokens; detailed responses at 900. Oversized input is rejected, not silently truncated. Interrupted or length-limited answers are marked incomplete.
-
-## Build from source
-
-Requires Xcode / Swift 6 tools. No API key is needed to build or run the automated tests.
+The supported distribution today is a local source build. From a Mac with Xcode
+and Swift 6 support:
 
 ```sh
-swift test
+git clone https://github.com/ai-nuke/read-assist.git
+cd read-assist
+swift test --disable-sandbox
 bash scripts/build-app.sh
 bash scripts/install.sh
 open "/Applications/Read Assist.app"
 ```
 
-Quit the installed app before reinstalling. The build creates a versioned Apple-silicon archive and SHA-256 checksum under `dist/`; the installer extracts the matching version to `/Applications/Read Assist.app` and removes its temporary staging copy. The local app is ad-hoc signed, not notarized for public distribution. Rebuilding changes the ad-hoc signing identity and may require renewed Accessibility and Keychain approval. No permission checks are bypassed.
+In the app:
 
-The archive produced by this script is a developer build. Gatekeeper may reject it on another Mac because it is not signed with an Apple Developer ID or notarized. Public binary releases will be marked as developer builds until notarized distribution is available; building from source is the supported path today.
+1. Choose **Set up** (or the gear), enter your OpenAI API key, and choose
+   **Save & Enable**.
+2. Choose **Enable Access** and allow **Read Assist** in **System Settings →
+   Privacy & Security → Accessibility**.
+3. Select a word or passage in your reading app and click the **Read Assist**
+   button beside the selection, or press **Control–Option–R**. A word opens its
+   meaning; multiple words open a passage explanation.
 
-### Layout
+The request starts only after the in-app capture action. There is no manual
+Copy step. If selection capture is unavailable, use the menu-bar **Read Copied
+Text** fallback or paste/type into the popup. Both fallback text and the two
+macOS Services actions stay in a local preview until you click **Explain**.
 
-- `Sources/ReadAssistCore`: a reusable library product with input validation, exact selected-word context, OpenAI HTTP client, and streaming parser.
-- `Sources/ReadAssist`: popup, settings, Keychain, menu bar, Services, global shortcut.
-- `Tests`: simulated transport and model-state tests; no real API calls.
-- `diagnostics`: local compatibility/QA utilities, not shipped in the app.
-- `Resources/Info.plist`: bundle metadata and the two macOS Services.
+## What it feels like
 
-See [`docs/testing.md`](docs/testing.md) for reproducible checks and current limitations.
+- A compact reader opens beside the lookup instead of covering the center of
+  the screen. Longer answers scroll, and the window remains resizable.
+- **Explain more** asks for a fuller answer and makes a separate billable
+  request. **Stop** preserves partial output and marks it incomplete.
+- Escape, **Done**, or closing the popup cancels the current request and clears
+  the current text and answer. Completed answers can be selected and copied.
+- Read Assist does not start at login. The selection button appears after a
+  relevant gesture and hides on another click, scrolling, or app switch. Toggle
+  **Show Button on Text Selection** from the menu-bar icon.
 
-## Selection diagnostics
+## Privacy and cost model
 
-If the button fails to appear, **Save Selection Diagnostics** in the menu-bar menu exports a local snapshot to `~/Library/Application Support/Read Assist/selection-diagnostics.json`. It contains only permission/monitor flags, counts, version, export time, and fixed outcome labels. No selected text, clipboard data, key values, document titles, or app names are stored. Counters stay in memory unless explicitly exported; the JSON is overwritten on each export. The local developer can request the same snapshot by posting `com.readassist.mac.export-selection-diagnostics`, without UI automation.
+- Nothing is sent to OpenAI until you explicitly request an explanation. Only
+  the selected word or passage is sent; Read Assist does not read a whole book
+  or collect surrounding document content outside that selection.
+- The API key is stored in the user's macOS Keychain. There is no reading
+  history, screenshot capture, analytics, response cache, or continuous
+  clipboard monitor.
+- Requests use `store: false`, but that is not a promise of zero provider
+  retention. OpenAI's current API data policies still apply.
+- You use your own OpenAI API key and are responsible for provider billing.
+  Cancellation cannot undo tokens already processed by the provider.
 
-## Licence
+Read the full [privacy model](docs/privacy.md) before enabling live requests.
 
-The application source and documentation are licensed under the [Apache License 2.0](LICENSE). Read Assist names, logos, icons, screenshots, and other brand assets are not granted under that licence; see [NOTICE](NOTICE).
+## Know the boundaries
+
+- The app currently targets Apple silicon (`arm64`) and macOS 14+.
+- Accessibility permission is required for the selection button. Reader and
+  document support varies by app and macOS version; Books and browser/PDF
+  behavior need acceptance testing on the specific setup.
+- Protected fields, inaccessible views, and image-only scans may not expose
+  selectable text. Image-only scans need OCR outside this version.
+- Automated tests use simulated transport and never call a live API. Live
+  answer quality, billing, latency, Keychain behavior, Accessibility, and
+  reader compatibility are manual acceptance areas.
+- `scripts/build-app.sh` creates a versioned developer archive and checksum,
+  but the archive is ad-hoc signed and not notarized. Gatekeeper may reject it
+  on another Mac. Build from source until a Developer ID-signed and notarized
+  release is available.
+
+See [testing and known limitations](docs/testing.md) for the current evidence
+and [support](SUPPORT.md) for privacy-safe bug reports.
+
+Trying it? A short report with your macOS version, Mac architecture, reader app,
+and whether the fallback worked is more useful than a generic success report.
+[Open an issue](https://github.com/ai-nuke/read-assist/issues/new) without
+including reading text, keys, or private screenshots.
+
+## A reusable Swift core
+
+`ReadAssistCore` is a Foundation-only library product for reader integrations.
+It provides bounded input validation, exact selected-word context, an
+`ExplanationClient` protocol, OpenAI Responses transport, and streaming
+parsing. It does not access Accessibility, the clipboard, Keychain, SwiftUI, or
+AppKit, so an integration can supply its own UI, consent flow, and secure
+credential storage.
+
+Start with the [ReadAssistCore integration guide](docs/read-assist-core.md),
+then review the [architecture](docs/architecture.md) and public API in
+`Sources/ReadAssistCore`.
+
+## Build, verify, and contribute
+
+The package requires a macOS 14+ host and an Xcode/Swift 6 toolchain. No API key
+is needed for tests or a release build:
+
+```sh
+swift test --disable-sandbox
+swift build -c release
+bash scripts/build-app.sh
+```
+
+The build script validates the property list and ad-hoc signature, then writes
+`dist/ReadAssist-<version>-arm64.zip` and its SHA-256 checksum. The installer
+extracts the matching archive to `/Applications/Read Assist.app`; quit the app
+from its menu-bar icon before reinstalling. CI runs the same package/checksum
+checks on `macos-14`.
+
+Useful contribution paths include reader compatibility reports, privacy-safe
+fixtures and tests, `ReadAssistCore` integrations, and Developer ID/notarized
+distribution. Read [CONTRIBUTING.md](CONTRIBUTING.md), the [public roadmap](ROADMAP.md),
+and the [21-day launch guide](docs/launch.md).
+
+If the selection button fails, use **Save Selection Diagnostics** in the
+menu-bar menu and attach only that JSON. It contains permission/monitor flags,
+counters, version, export time, and fixed outcome labels—not selected text,
+clipboard data, key values, document titles, or app names.
+
+## License
+
+The application source and documentation are licensed under the [Apache License
+2.0](LICENSE). Read Assist names, logos, icons, screenshots, and other brand
+assets are not granted under that license; see [NOTICE](NOTICE).

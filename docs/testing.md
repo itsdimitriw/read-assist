@@ -1,13 +1,13 @@
 # Testing and known limitations
 
-Last updated: 2026-09-04 for version 0.4.2 plus unreleased OSS hardening.
+Last updated: 2026-09-05 for the current public source release.
 
 ## Automated verification
 
 Run:
 
 ```sh
-swift test
+swift test --disable-sandbox
 bash scripts/build-app.sh
 ```
 
