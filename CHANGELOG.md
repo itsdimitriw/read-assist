@@ -4,6 +4,8 @@ Notable project changes are documented here. Versions follow semantic versioning
 
 ## Unreleased
 
+## 0.5.0 — 2026-09-05
+
 - Prepare the native application for its first public source release.
 - Expose `ReadAssistCore` as a reusable Swift library product.
 - Require explicit user confirmation before macOS Services can start a paid API request.

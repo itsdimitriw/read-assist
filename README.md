@@ -10,7 +10,8 @@ early public source release for Apple-silicon Macs running macOS 14 or later.
 Bring your own OpenAI API key.
 
 [Install](#try-it-in-a-few-minutes) · [Privacy](docs/privacy.md) ·
-[ReadAssistCore](docs/read-assist-core.md) · [Issues](https://github.com/ai-nuke/read-assist/issues)
+[ReadAssistCore](docs/read-assist-core.md) · [Discussions](https://github.com/ai-nuke/read-assist/discussions) ·
+[Issues](https://github.com/ai-nuke/read-assist/issues)
 
 ## Try it in a few minutes
 
@@ -119,8 +120,8 @@ bash scripts/build-app.sh
 The build script validates the property list and ad-hoc signature, then writes
 `dist/ReadAssist-<version>-arm64.zip` and its SHA-256 checksum. The installer
 extracts the matching archive to `/Applications/Read Assist.app`; quit the app
-from its menu-bar icon before reinstalling. CI runs the same package/checksum
-checks on `macos-14`.
+from its menu-bar icon before reinstalling. The CI workflow is configured to run
+the same package/checksum checks on `macos-14`.
 
 Useful contribution paths include reader compatibility reports, privacy-safe
 fixtures and tests, `ReadAssistCore` integrations, and Developer ID/notarized
