@@ -13,7 +13,31 @@ Bring your own OpenAI API key.
 [ReadAssistCore](docs/read-assist-core.md) · [Discussions](https://github.com/ai-nuke/read-assist/discussions) ·
 [Issues](https://github.com/ai-nuke/read-assist/issues)
 
-![Read Assist showing a contextual explanation for a selected word](dist/verification/ui-word.png)
+## UI walkthrough
+
+These screenshots are captured from the native app using synthetic reading text.
+Click any image to open it at full size.
+
+### 1. Set up the API key and consent boundary
+
+The first-run view explains when selected text can leave the Mac and keeps the
+reading tools disabled until setup is complete.
+
+[![Read Assist setup screen showing the OpenAI key connection prompt and local text preview](dist/verification/ui-onboarding.png)](dist/verification/ui-onboarding.png)
+
+### 2. Explain one word in its original context
+
+Read Assist highlights the chosen word inside the selected sentence, then shows
+a compact contextual meaning with follow-up and copy actions.
+
+[![Read Assist highlighting the word countenance and showing its contextual meaning](dist/verification/ui-word.png)](dist/verification/ui-word.png)
+
+### 3. Turn a passage into plain language
+
+Passage mode keeps the source text visible above the explanation so the result
+is easy to compare without switching back and forth between apps.
+
+[![Read Assist passage mode showing selected text and a plain-language explanation](dist/verification/ui-passage.png)](dist/verification/ui-passage.png)
 
 ## Try it in a few minutes
 
