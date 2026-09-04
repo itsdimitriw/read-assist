@@ -1,0 +1,15 @@
+{
+  "originHash" : "aadc4fef4bd7215ff4f6a0974c143b51b8a75be3d79eba6848187f1658bf639b",
+  "pins" : [
+    {
+      "identity" : "read-assist",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ai-nuke/read-assist.git",
+      "state" : {
+        "revision" : "e9027cf43846216b19bfde833a04fe0aa059b0f6",
+        "version" : "0.5.0"
+      }
+    }
+  ],
+  "version" : 3
+}

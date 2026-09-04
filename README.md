@@ -132,6 +132,11 @@ Start with the [ReadAssistCore integration guide](docs/read-assist-core.md),
 then review the [architecture](docs/architecture.md) and public API in
 `Sources/ReadAssistCore`.
 
+Try the [runnable Swift example](Examples/ReadAssistCoreDemo) with synthetic
+responses and no API key. If you are building a selection-based tool, the
+[macOS selected-text implementation notes](docs/macos-selected-text.md) explain
+Accessibility capture, clipboard races, and the test environment.
+
 ## Build, verify, and contribute
 
 The package requires a macOS 14+ host and an Xcode/Swift 6 toolchain. No API key
