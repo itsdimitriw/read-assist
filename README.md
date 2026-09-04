@@ -13,6 +13,8 @@ Bring your own OpenAI API key.
 [ReadAssistCore](docs/read-assist-core.md) · [Discussions](https://github.com/ai-nuke/read-assist/discussions) ·
 [Issues](https://github.com/ai-nuke/read-assist/issues)
 
+![Read Assist showing a contextual explanation for a selected word](dist/verification/ui-word.png)
+
 ## Try it in a few minutes
 
 The supported distribution today is a local source build. From a Mac with Xcode
